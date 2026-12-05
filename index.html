@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Lilies for Sarah · 3D ASCII</title>
+  <style>
+    :root {
+      --bg: #07080f;
+      --panel: rgba(15, 17, 29, 0.84);
+      --border: rgba(255, 170, 205, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      -webkit-text-size-adjust: none;
+      text-size-adjust: none;
+      background: radial-gradient(circle at 50% 35%, #191126 0%, #0b0c16 50%, var(--bg) 85%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    header {
+      width: 100%;
+      max-width: 1180px;
+      padding: 10px 16px 2px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 2;
+      flex-shrink: 0;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    h1 {
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #ffe4ef;
+      white-space: nowrap;
+    }
+
+    .subtitle {
+      font-size: 0.72rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stats {
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 6px;
+      cursor: grab;
+      touch-action: none;
+      overflow: hidden;
+    }
+
+    main:active {
+      cursor: grabbing;
+    }
+
+    #ascii-stage {
+      font-family: ui-monospace, "SF Mono", Menlo, "JetBrains Mono", "Fira Code", Consolas, "Courier New", monospace;
+      font-size: 8px;
+      line-height: 1.05;
+      letter-spacing: 0;
+      white-space: pre;
+      -webkit-text-size-adjust: none;
+      text-shadow: 0 0 10px rgba(255, 115, 175, 0.18);
+    }
+
+    #ascii-stage.mono {
+      color: #f9a8d4;
+      text-shadow: 0 0 8px rgba(249, 168, 212, 0.35);
+    }
+
+    /* 24-shade Lily & Romance Palette */
+    .c0  { color: #5c0a28; }
+    .c1  { color: #a81249; }
+    .c2  { color: #ff477e; }
+    .c3  { color: #ffb3c9; }
+    .c4  { color: #751249; }
+    .c5  { color: #cf237c; }
+    .c6  { color: #ff69b4; }
+    .c7  { color: #ffd9ec; }
+    .c8  { color: #7a3800; }
+    .c9  { color: #d96b00; }
+    .c10 { color: #ffba08; }
+    .c11 { color: #fff4b8; }
+    .c12 { color: #4e145c; }
+    .c13 { color: #9c34a6; }
+    .c14 { color: #e27df2; }
+    .c15 { color: #fae0ff; }
+    .c16 { color: #0f301e; }
+    .c17 { color: #246640; }
+    .c18 { color: #47ad6e; }
+    .c19 { color: #a8f0bc; }
+    .c20 { color: #4a4559; }
+    .c21 { color: #8c869e; }
+    .c22 { color: #d5d0e6; }
+    .c23 { color: #fff8fc; }
+
+    footer {
+      width: 100%;
+      padding: 4px 10px 10px;
+      display: flex;
+      justify-content: center;
+      z-index: 2;
+      flex-shrink: 0;
+    }
+
+    .controls {
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 7px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      max-width: 100%;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.52);
+    }
+
+    .divider {
+      width: 1px;
+      height: 18px;
+      background: var(--border);
+      margin: 0 3px;
+    }
+
+    button {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    button:hover {
+      background: rgba(255, 130, 180, 0.16);
+      border-color: rgba(255, 160, 200, 0.35);
+    }
+
+    button.active {
+      background: rgba(255, 71, 126, 0.26);
+      border-color: rgba(255, 110, 165, 0.72);
+      color: #ffe0ec;
+    }
+
+    /* Compact iPhone / mobile layout */
+    @media (max-width: 640px) {
+      header {
+        padding: 6px 12px 2px;
+      }
+      h1 {
+        font-size: 0.82rem;
+      }
+      .subtitle {
+        display: none;
+      }
+      .stats {
+        font-size: 0.68rem;
+      }
+      footer {
+        padding: 2px 8px 8px;
+      }
+      .controls {
+        padding: 6px 8px;
+        gap: 4px;
+        border-radius: 12px;
+      }
+      .divider {
+        display: none;
+      }
+      button {
+        padding: 5px 8px;
+        font-size: 0.7rem;
+        border-radius: 7px;
+      }
+    }
+
+    /* Ultra-compact landscape phone header/footer */
+    @media (max-height: 440px) {
+      header {
+        padding: 4px 12px 0;
+      }
+      footer {
+        padding: 2px 8px 4px;
+      }
+      button {
+        padding: 4px 8px;
+        font-size: 0.68rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-group">
+      <h1>Lilies for Sarah</h1>
+      <span class="subtitle">Drag to orbit &middot; Pinch / Scroll to zoom &middot; Double-tap to bloom</span>
+    </div>
+    <div class="stats" id="stats">84 &times; 76 &middot; 60 FPS</div>
+  </header>
+
+  <main id="viewport">
+    <pre id="ascii-stage" aria-label="Animated 3D ASCII Lilies for Sarah"></pre>
+  </main>
+
+  <footer>
+    <div class="controls">
+      <button class="scene-btn active" data-scene="stargazer">Stargazer</button>
+      <button class="scene-btn" data-scene="hero">Hero Lily</button>
+      <button class="scene-btn" data-scene="casablanca">Casablanca</button>
+      <button class="scene-btn" data-scene="tiger">Tiger</button>
+      <div class="divider"></div>
+      <button id="btn-bloom">Re-Bloom</button>
+      <button id="btn-spin" class="active">Spin</button>
+      <button id="btn-color" class="active">Color</button>
+      <button id="btn-pause">Pause</button>
+      <button id="btn-copy">Copy</button>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const RAMP = " .'`^,:;i!lI~+_-?tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW8%B@$";
+      const RAMP_LEN = RAMP.length;
+
+      const stage = document.getElementById("ascii-stage");
+      const viewport = document.getElementById("viewport");
+      const statsEl = document.getElementById("stats");
+
+      // Dynamic grid dimensions & buffers
+      let W = 84;
+      let H = 72;
+      let SIZE = W * H;
+      let zBuf = new Float32Array(SIZE);
+      let charBuf = new Uint8Array(SIZE);
+      let colBuf = new Uint8Array(SIZE);
+      let charAspect = 1.75;
+      let baseProjScale = 52;
+      let flowerBottomRow = H - 12;
+      let centerY = H * 0.44;
+
+      const surfX = new Float32Array(1300);
+      const surfY = new Float32Array(1300);
+      const surfZ = new Float32Array(1300);
+
+      // ASCII Dedication Components
+      const HEART_L = [
+        " .--..--. ",
+        "(   \\/   )",
+        " \\      / ",
+        "  '.__.'  ",
+        "          "
+      ];
+      const WORD_LOVE = [
+        " _                     ",
+        "| |   ___  __ __  ___  ",
+        "| |__/ _ \\ \\ V / / -_) ",
+        "|____\\___/  \\_/  \\___| ",
+        "                       "
+      ];
+      const WORD_YOU = [
+        "                      ",
+        " _  _   ___   _  _    ",
+        "| || | / _ \\ | || |   ",
+        " \\_, | \\___/  \\_,_| _ ",
+        " |__/              |/ "
+      ];
+      const WORD_SARAH = [
+        " ___                      _     ",
+        "/ __|  __ _   _ _   __ _  | |_  ",
+        "\\__ \\ / _` | | '_| / _` | | ' \\ ",
+        "|___/ \\__,_| |_|   \\__,_| |_||_|",
+        "                                "
+      ];
+
+      // Full single-line banner (107 chars, used when W >= 112)
+      const WIDE_BANNER = [];
+      // Stacked 2-tier banner (max 56 chars, used on iPhone portrait 60 <= W < 112)
+      const STACK_TOP = [];
+      const STACK_BOT = [];
+      for (let r = 0; r < 5; r++) {
+        WIDE_BANNER.push(
+          HEART_L[r] + "   " + WORD_LOVE[r] + " " + WORD_YOU[r] + " " + WORD_SARAH[r] + "   " + HEART_L[r]
+        );
+        STACK_TOP.push(WORD_LOVE[r] + " " + WORD_YOU[r]);
+        if (r < 4) {
+          STACK_BOT.push(HEART_L[r] + "  " + WORD_SARAH[r] + "  " + HEART_L[r]);
+        }
+      }
+      const TINY_BANNER = [
+        ".--..--..--..--..--..--..--.",
+        "( <3  Love you, Sarah   <3 )",
+        "'--''--''--''--''--''--''--'"
+      ];
+
+      // Measure monospace metrics & dynamically size ASCII grid to fit screen
+      function layoutGrid() {
+        const probe = document.createElement("span");
+        probe.style.fontFamily = getComputedStyle(stage).fontFamily;
+        probe.style.fontSize = "20px";
+        probe.style.lineHeight = "1.05";
+        probe.style.position = "absolute";
+        probe.style.visibility = "hidden";
+        probe.textContent = "MMMMMMMMMM";
+        document.body.appendChild(probe);
+        const rect = probe.getBoundingClientRect();
+        const cwRatio = (rect.width / 10) / 20;
+        const lhRatio = rect.height / 20;
+        document.body.removeChild(probe);
+
+        charAspect = lhRatio / cwRatio;
+
+        const availW = Math.max(240, viewport.clientWidth - 10);
+        const availH = Math.max(180, viewport.clientHeight - 6);
+
+        let fs;
+        if (availW < 560) {
+          // Portrait iPhone / phone: keep ~80-90 cols for crisp petals + big readable chars
+          const targetCols = availW < 360 ? 74 : 84;
+          fs = availW / (targetCols * cwRatio);
+          fs = Math.max(4.6, Math.min(9.5, fs));
+          if (availH < 360) {
+            fs = Math.min(fs, availH / (40 * lhRatio));
+          }
+        } else {
+          // Landscape phone / iPad / Desktop
+          const targetCols = Math.min(150, Math.max(112, Math.round(availW / 8.2)));
+          fs = Math.min(availW / (targetCols * cwRatio), availH / (44 * lhRatio));
+          fs = Math.max(5.0, Math.min(14.5, fs));
+        }
+
+        stage.style.fontSize = fs.toFixed(2) + "px";
+
+        const newW = Math.max(54, Math.floor(availW / (fs * cwRatio)));
+        const newH = Math.max(30, Math.floor(availH / (fs * lhRatio)));
+
+        if (newW !== W || newH !== H) {
+          W = newW;
+          H = newH;
+          SIZE = W * H;
+          zBuf = new Float32Array(SIZE);
+          charBuf = new Uint8Array(SIZE);
+          colBuf = new Uint8Array(SIZE);
+        }
+
+        // Reserve rows at bottom depending on banner layout
+        if (W >= 112) flowerBottomRow = H - 7;
+        else if (W >= 60) flowerBottomRow = H - 12;
+        else flowerBottomRow = H - 5;
+
+        const availFlowerRows = Math.max(16, flowerBottomRow + 1);
+        centerY = availFlowerRows * 0.51;
+
+        // Fit ~3.3 world units proportionally inside current portrait or landscape bounds
+        const scaleByW = (W * 0.88 * 5.4) / (3.35 * charAspect);
+        const scaleByH = (availFlowerRows * 0.88 * 5.4) / 3.35;
+        baseProjScale = Math.min(scaleByW, scaleByH);
+      }
+
+      window.addEventListener("resize", layoutGrid);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", layoutGrid);
+      }
+      layoutGrid();
+
+      // Scene state
+      let scene = "stargazer";
+      let yaw = 0.2;
+      let pitch = 0.28;
+      let zoom = 1.0;
+      let bloom = 0.08;
+      const bloomTarget = 1.0;
+      let autoSpin = true;
+      let colorMode = true;
+      let paused = false;
+      let time = 0;
+
+      const LX = -0.42, LY = 0.72, LZ = -0.55;
+      let cosY = 1, sinY = 0, cosP = 1, sinP = 0;
+      let camDist = 5.4;
+
+      let cPal = 4;
+      let cMul = 1.0;
+      let cChar = 0;
+
+      // Multi-touch Gesture Handling (1-finger orbit, 2-finger pinch zoom, double-tap re-bloom)
+      const pointers = new Map();
+      let prevPinchDist = 0;
+      let tapStartTime = 0;
+      let tapMoved = false;
+      let lastTapEnd = 0;
+
+      function getPinchDist() {
+        const pts = Array.from(pointers.values());
+        return Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      }
+
+      viewport.addEventListener("pointerdown", (e) => {
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        viewport.setPointerCapture(e.pointerId);
+        if (pointers.size === 1) {
+          tapStartTime = performance.now();
+          tapMoved = false;
+        } else if (pointers.size === 2) {
+          prevPinchDist = getPinchDist();
+          tapMoved = true;
+        }
+      });
+
+      viewport.addEventListener("pointermove", (e) => {
+        if (!pointers.has(e.pointerId)) return;
+        const prev = pointers.get(e.pointerId);
+        const dx = e.clientX - prev.x;
+        const dy = e.clientY - prev.y;
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (pointers.size === 1) {
+          if (Math.abs(dx) > 2 || Math.abs(dy) > 2) tapMoved = true;
+          yaw += dx * 0.0085;
+          pitch = Math.max(-1.1, Math.min(1.3, pitch + dy * 0.0075));
+        } else if (pointers.size === 2) {
+          const dist = getPinchDist();
+          if (prevPinchDist > 0) {
+            zoom = Math.max(0.55, Math.min(2.3, zoom * (dist / prevPinchDist)));
+          }
+          prevPinchDist = dist;
+        }
+      });
+
+      function endPointer(e) {
+        if (pointers.size === 1 && !tapMoved && performance.now() - tapStartTime < 280) {
+          const now = performance.now();
+          if (now - lastTapEnd < 320) {
+            bloom = 0.06; // Double-tap Re-Bloom
+            lastTapEnd = 0;
+          } else {
+            lastTapEnd = now;
+          }
+        }
+        pointers.delete(e.pointerId);
+        if (pointers.size < 2) prevPinchDist = 0;
+      }
+
+      viewport.addEventListener("pointerup", endPointer);
+      viewport.addEventListener("pointercancel", endPointer);
+
+      viewport.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        zoom = Math.max(0.55, Math.min(2.3, zoom - e.deltaY * 0.001));
+      }, { passive: false });
+
+      // Buttons
+      document.querySelectorAll(".scene-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".scene-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          scene = btn.dataset.scene;
+          bloom = 0.08;
+          zoom = scene === "hero" ? 1.08 : 1.0;
+          pitch = scene === "hero" ? 0.36 : 0.28;
+        });
+      });
+
+      document.getElementById("btn-bloom").addEventListener("click", () => { bloom = 0.06; });
+
+      const spinBtn = document.getElementById("btn-spin");
+      spinBtn.addEventListener("click", () => {
+        autoSpin = !autoSpin;
+        spinBtn.classList.toggle("active", autoSpin);
+      });
+
+      const colorBtn = document.getElementById("btn-color");
+      colorBtn.addEventListener("click", () => {
+        colorMode = !colorMode;
+        colorBtn.classList.toggle("active", colorMode);
+        stage.classList.toggle("mono", !colorMode);
+      });
+
+      const pauseBtn = document.getElementById("btn-pause");
+      pauseBtn.addEventListener("click", () => {
+        paused = !paused;
+        pauseBtn.textContent = paused ? "Play" : "Pause";
+        pauseBtn.classList.toggle("active", paused);
+      });
+
+      const copyBtn = document.getElementById("btn-copy");
+      copyBtn.addEventListener("click", async () => {
+        let txt = "";
+        for (let y = 0; y < H; y++) {
+          const rowOff = y * W;
+          for (let x = 0; x < W; x++) txt += String.fromCharCode(charBuf[rowOff + x]);
+          txt += "\n";
+        }
+        try {
+          await navigator.clipboard.writeText(txt);
+          copyBtn.textContent = "Copied!";
+          setTimeout(() => { copyBtn.textContent = "Copy"; }, 1400);
+        } catch {
+          copyBtn.textContent = "Err";
+          setTimeout(() => { copyBtn.textContent = "Copy"; }, 1400);
+        }
+      });
+
+      function plotPoint(wx, wy, wz, nx, ny, nz, palBase, intensityMul, doubleSided, charOverride = 0) {
+        const x1 = wx * cosY + wz * sinY;
+        const z1 = -wx * sinY + wz * cosY;
+        const y2 = wy * cosP - z1 * sinP;
+        const z2 = wy * sinP + z1 * cosP;
+
+        const depth = z2 + camDist;
+        if (depth <= 0.35) return;
+
+        const invZ = 1.0 / depth;
+        const sx = Math.round(W * 0.5 + x1 * baseProjScale * charAspect * invZ);
+        const sy = Math.round(centerY - y2 * baseProjScale * invZ);
+
+        if (sx < 0 || sx >= W || sy < 0 || sy > flowerBottomRow) return;
+        const idx = sy * W + sx;
+        if (invZ <= zBuf[idx]) return;
+        zBuf[idx] = invZ;
+
+        const nx1 = nx * cosY + nz * sinY;
+        const nz1 = -nx * sinY + nz * cosY;
+        const ny2 = ny * cosP - nz1 * sinP;
+        const nz2 = ny * sinP + nz1 * cosP;
+
+        const ndotl = nx1 * LX + ny2 * LY + nz2 * LZ;
+        let light = doubleSided
+          ? 0.24 + 0.54 * Math.abs(ndotl) + 0.22 * Math.max(0, ndotl)
+          : 0.18 + 0.82 * Math.max(0, ndotl);
+        light = Math.max(0.05, Math.min(1.0, light * intensityMul));
+
+        const cIdx = Math.min(RAMP_LEN - 1, Math.max(1, (light * (RAMP_LEN - 1)) | 0));
+        const shade = Math.min(3, Math.max(0, (light * 3.99) | 0));
+        charBuf[idx] = charOverride || RAMP.charCodeAt(cIdx);
+        colBuf[idx] = palBase + shade;
+      }
+
+      function plotGlow(wx, wy, wz, chCode, palCol) {
+        const x1 = wx * cosY + wz * sinY;
+        const z1 = -wx * sinY + wz * cosY;
+        const y2 = wy * cosP - z1 * sinP;
+        const z2 = wy * sinP + z1 * cosP;
+        const depth = z2 + camDist;
+        if (depth <= 0.35) return;
+        const invZ = 1.0 / depth;
+        const sx = Math.round(W * 0.5 + x1 * baseProjScale * charAspect * invZ);
+        const sy = Math.round(centerY - y2 * baseProjScale * invZ);
+        if (sx < 0 || sx >= W || sy < 0 || sy > flowerBottomRow) return;
+        const idx = sy * W + sx;
+        if (invZ > zBuf[idx]) {
+          zBuf[idx] = invZ;
+          charBuf[idx] = chCode;
+          colBuf[idx] = palCol;
+        }
+      }
+
+      function renderSurface(Nu, Nv, evalFn, customShadeFn, doubleSided = true) {
+        for (let j = 0; j < Nv; j++) {
+          const v = j / (Nv - 1);
+          const row = j * Nu;
+          for (let i = 0; i < Nu; i++) {
+            const u = (i / (Nu - 1)) * 2 - 1;
+            evalFn(u, v, row + i);
+          }
+        }
+
+        for (let j = 0; j < Nv; j++) {
+          const v = j / (Nv - 1);
+          const j0 = j > 0 ? j - 1 : 0;
+          const j1 = j < Nv - 1 ? j + 1 : Nv - 1;
+          const row = j * Nu;
+          for (let i = 0; i < Nu; i++) {
+            const i0 = i > 0 ? i - 1 : 0;
+            const i1 = i < Nu - 1 ? i + 1 : Nu - 1;
+            const k = row + i;
+
+            const dux = surfX[row + i1] - surfX[row + i0];
+            const duy = surfY[row + i1] - surfY[row + i0];
+            const duz = surfZ[row + i1] - surfZ[row + i0];
+
+            const dvx = surfX[j1 * Nu + i] - surfX[j0 * Nu + i];
+            const dvy = surfY[j1 * Nu + i] - surfY[j0 * Nu + i];
+            const dvz = surfZ[j1 * Nu + i] - surfZ[j0 * Nu + i];
+
+            let nx = duy * dvz - duz * dvy;
+            let ny = duz * dvx - dux * dvz;
+            let nz = dux * dvy - duy * dvx;
+            const len = Math.hypot(nx, ny, nz);
+            if (len < 1e-6) continue;
+            nx /= len; ny /= len; nz /= len;
+
+            const u = (i / (Nu - 1)) * 2 - 1;
+            cChar = 0;
+            customShadeFn(u, v);
+            plotPoint(surfX[k], surfY[k], surfZ[k], nx, ny, nz, cPal, cMul, doubleSided, cChar);
+          }
+        }
+      }
+
+      function renderTube(steps, radSteps, spineFn, radiusFn, palBase, mul = 0.95) {
+        const eps = 0.015;
+        for (let s = 0; s <= steps; s++) {
+          const t = s / steps;
+          const p = spineFn(t);
+          const pNext = spineFn(Math.min(1, t + eps));
+          const pPrev = spineFn(Math.max(0, t - eps));
+          let tx = pNext[0] - pPrev[0];
+          let ty = pNext[1] - pPrev[1];
+          let tz = pNext[2] - pPrev[2];
+          const tLen = Math.hypot(tx, ty, tz) || 1;
+          tx /= tLen; ty /= tLen; tz /= tLen;
+
+          let rx = 0, ry = 0, rz = 1;
+          if (Math.abs(tz) > 0.9) { rx = 1; rz = 0; }
+          let bx = ty * rz - tz * ry;
+          let by = tz * rx - tx * rz;
+          let bz = tx * ry - ty * rx;
+          const bLen = Math.hypot(bx, by, bz) || 1;
+          bx /= bLen; by /= bLen; bz /= bLen;
+
+          const cx = ty * bz - tz * by;
+          const cy = tz * bx - tx * bz;
+          const cz = tx * by - ty * bx;
+
+          const rad = radiusFn(t);
+          for (let a = 0; a < radSteps; a++) {
+            const ang = (a / radSteps) * Math.PI * 2;
+            const ca = Math.cos(ang), sa = Math.sin(ang);
+            const nx = ca * bx + sa * cx;
+            const ny = ca * by + sa * cy;
+            const nz = ca * bz + sa * cz;
+            plotPoint(
+              p[0] + rad * nx,
+              p[1] + rad * ny,
+              p[2] + rad * nz,
+              nx, ny, nz, palBase, mul, false
+            );
+          }
+        }
+      }
+
+      function headToWorld(lx, ly, lz, hx, hy, hz, ctx, stx, ctz, stz, swayAmt) {
+        const y1 = ly * ctx - lz * stx;
+        const z1 = ly * stx + lz * ctx;
+        const x2 = lx * ctz - y1 * stz;
+        const y2 = lx * stz + y1 * ctz;
+        const wx = hx + x2;
+        const wy = hy + y2;
+        const wz = hz + z1;
+        const hF = Math.max(0, (wy + 1.8) * 0.36);
+        const sx = Math.sin(time * 1.5 + wy * 0.75) * swayAmt * hF;
+        const sz = Math.cos(time * 1.15 + wx * 0.7) * swayAmt * 0.55 * hF;
+        return [wx + sx, wy, wz + sz];
+      }
+
+      function drawLilyHead(hx, hy, hz, scaleF, tiltX, tiltZ, variant, nu, nv, swayAmt) {
+        const ctx = Math.cos(tiltX), stx = Math.sin(tiltX);
+        const ctz = Math.cos(tiltZ), stz = Math.sin(tiltZ);
+
+        for (let i = 0; i < 6; i++) {
+          const isInner = i % 2 === 1;
+          const alpha = i * (Math.PI / 3);
+          const ca = Math.cos(alpha), sa = Math.sin(alpha);
+          const beta = (isInner ? 0.86 : 1.0) * (0.24 + 0.78 * bloom);
+          const cb = Math.cos(beta), sb = Math.sin(beta);
+
+          const pL = (isInner ? 1.24 : 1.28) * scaleF;
+          const pW = (isInner ? 0.44 : 0.36) * scaleF;
+          const rOff = (isInner ? 0.04 : 0.07) * scaleF;
+
+          const evalPetal = (u, v, k) => {
+            const wProf = Math.sin(Math.PI * Math.pow(v, 0.72)) * (1 - 0.16 * v);
+            const px = u * wProf * pW;
+            const py = v * pL;
+
+            const throatCup = -0.22 * (1 - v) * u * u * scaleF;
+            const midGroove = -0.07 * Math.exp(-10 * u * u) * (1 - v * 0.5) * scaleF;
+            const tipCurl = 0.64 * bloom * Math.pow(Math.max(0, v - 0.36) / 0.64, 2.15) * scaleF;
+            const edgeWave = 0.03 * Math.sin(v * 18 + i * 1.4) * u * u * Math.sin(Math.PI * v) * scaleF;
+            const pz = throatCup + midGroove + tipCurl + edgeWave;
+
+            const yt = py * cb - pz * sb;
+            const zt = py * sb + pz * cb + rOff;
+            const xt = px;
+
+            const xf = xt * ca + zt * sa;
+            const zf = -xt * sa + zt * ca;
+            const yf = yt;
+
+            const [wx, wy, wz] = headToWorld(xf, yf, zf, hx, hy, hz, ctx, stx, ctz, stz, swayAmt);
+            surfX[k] = wx; surfY[k] = wy; surfZ[k] = wz;
+          };
+
+          const shadeLily = (u, v) => {
+            const absU = Math.abs(u);
+            if (variant === "casablanca") {
+              if (v < 0.16) { cPal = 16; cMul = 0.9; }
+              else { cPal = 20; cMul = 0.84 + 0.16 * v; }
+            } else if (variant === "tiger") {
+              if (v < 0.14) { cPal = 8; cMul = 0.52; }
+              else {
+                const spot = Math.sin(u * 28 + i * 5.2) * Math.cos(v * 34 + i * 3.7);
+                if (v > 0.16 && v < 0.72 && absU < 0.68 && spot > 0.68) {
+                  cPal = 0; cMul = 0.25; cChar = 111;
+                } else {
+                  cPal = 8; cMul = 0.8 + 0.2 * v;
+                }
+              }
+            } else {
+              if (v < 0.15) { cPal = 16; cMul = 0.92; }
+              else if (absU > 0.64 || v > 0.88) { cPal = 20; cMul = 0.95; }
+              else {
+                const spot = Math.sin(u * 29 + i * 5.7) * Math.cos(v * 37 + i * 3.1);
+                if (v > 0.18 && v < 0.66 && absU < 0.55 && spot > 0.72) {
+                  cPal = 0; cMul = 0.28; cChar = 111;
+                } else {
+                  cPal = 4; cMul = 0.72 + 0.28 * (1 - absU * 0.7);
+                }
+              }
+            }
+          };
+
+          renderSurface(nu, nv, evalPetal, shadeLily, true);
+        }
+
+        const stamenReach = 0.35 + 0.65 * bloom;
+        for (let s = 0; s < 6; s++) {
+          const sAng = s * (Math.PI / 3) + 0.52;
+          const sca = Math.cos(sAng), ssa = Math.sin(sAng);
+
+          renderTube(10, 5, (t) => {
+            const rad = (0.04 + 0.36 * Math.sin(t * Math.PI * 0.62)) * scaleF * stamenReach;
+            const ly = (0.04 + 0.86 * t - 0.1 * t * t + 0.08 * Math.pow(t, 4)) * scaleF;
+            return headToWorld(rad * sca, ly, rad * ssa, hx, hy, hz, ctx, stx, ctz, stz, swayAmt);
+          }, () => 0.017 * scaleF, variant === "casablanca" ? 16 : 4, 1.0);
+
+          const tipRad = 0.36 * scaleF * stamenReach;
+          const tipY = 0.88 * scaleF;
+          const antherHalf = 0.095 * scaleF;
+          const tx = -ssa * antherHalf;
+          const tz = sca * antherHalf;
+          renderTube(6, 6, (t) => {
+            const off = t * 2 - 1;
+            const lx = tipRad * sca + tx * off;
+            const lz = tipRad * ssa + tz * off;
+            const ly = tipY + 0.03 * (1 - off * off) * scaleF;
+            return headToWorld(lx, ly, lz, hx, hy, hz, ctx, stx, ctz, stz, swayAmt);
+          }, (t) => 0.034 * scaleF * Math.sin(Math.PI * (0.2 + 0.6 * t)), 8, 1.0);
+        }
+
+        renderTube(12, 5, (t) => {
+          const lx = 0.08 * Math.sin(t * Math.PI * 0.7) * scaleF;
+          const ly = (0.05 + 1.02 * t) * scaleF;
+          const lz = 0.04 * t * scaleF;
+          return headToWorld(lx, ly, lz, hx, hy, hz, ctx, stx, ctz, stz, swayAmt);
+        }, () => 0.022 * scaleF, 16, 1.0);
+
+        for (let lobe = 0; lobe < 3; lobe++) {
+          const la = (lobe / 3) * Math.PI * 2;
+          const [sx, sy, sz] = headToWorld(
+            0.08 * Math.sin(Math.PI * 0.7) * scaleF + 0.036 * Math.cos(la) * scaleF,
+            1.08 * scaleF,
+            0.04 * scaleF + 0.036 * Math.sin(la) * scaleF,
+            hx, hy, hz, ctx, stx, ctz, stz, swayAmt
+          );
+          plotGlow(sx, sy, sz, 79, variant === "stargazer" ? 6 : 19);
+        }
+      }
+
+      function drawLilyBud(bx, by, bz, scaleF, tiltX, tiltZ, variant, swayAmt) {
+        const ctx = Math.cos(tiltX), stx = Math.sin(tiltX);
+        const ctz = Math.cos(tiltZ), stz = Math.sin(tiltZ);
+        renderSurface(18, 16, (u, v, k) => {
+          const ang = u * Math.PI;
+          const rad = 0.21 * scaleF * Math.sin(Math.PI * Math.pow(v, 0.62)) * (1 + 0.14 * Math.cos(3 * ang));
+          const [wx, wy, wz] = headToWorld(rad * Math.cos(ang), v * 0.92 * scaleF, rad * Math.sin(ang), bx, by, bz, ctx, stx, ctz, stz, swayAmt);
+          surfX[k] = wx; surfY[k] = wy; surfZ[k] = wz;
+        }, (u, v) => {
+          if (v < 0.42) { cPal = 16; cMul = 0.85; }
+          else {
+            cPal = variant === "casablanca" ? 20 : variant === "tiger" ? 8 : 4;
+            cMul = 0.78 + 0.22 * v;
+          }
+        }, true);
+      }
+
+      function drawLilyLeaf(ox, oy, oz, alpha, beta, len, wid, swayAmt) {
+        const ca = Math.cos(alpha), sa = Math.sin(alpha);
+        const cb = Math.cos(beta), sb = Math.sin(beta);
+        renderSurface(10, 16, (u, v, k) => {
+          const wProf = Math.sin(Math.PI * Math.pow(v, 0.62)) * (1 - 0.18 * v);
+          const px = u * wProf * wid;
+          const py = v * len;
+          const pz = -0.1 * Math.abs(u) * wid - 0.34 * v * v * len;
+          const yt = py * cb - pz * sb;
+          const zt = py * sb + pz * cb;
+          const wx = ox + (px * ca + zt * sa);
+          const wy = oy + yt;
+          const wz = oz + (-px * sa + zt * ca);
+          const hF = Math.max(0, (wy + 1.8) * 0.36);
+          surfX[k] = wx + Math.sin(time * 1.5 + wy * 0.75) * swayAmt * hF;
+          surfY[k] = wy;
+          surfZ[k] = wz + Math.cos(time * 1.15 + wx * 0.7) * swayAmt * 0.55 * hF;
+        }, (u, v) => {
+          cPal = 16;
+          cMul = 0.72 + 0.28 * v;
+        }, true);
+      }
+
+      function drawAtmosphere() {
+        for (let i = 0; i < 20; i++) {
+          const seed = i * 19.13;
+          const x = Math.sin(time * (0.4 + (i % 4) * 0.08) + seed) * 2.05;
+          const y = ((time * (0.24 + (i % 3) * 0.07) + i * 0.65) % 3.3) - 1.5;
+          const z = Math.cos(time * (0.35 + (i % 5) * 0.06) + seed * 1.2) * 1.8;
+          const pulse = 0.5 + 0.5 * Math.sin(time * 3.8 + seed);
+          const isHeart = i % 4 === 0;
+          plotGlow(x, y, z, isHeart ? 43 : (pulse > 0.55 ? 42 : 46), isHeart ? 2 : (pulse > 0.5 ? 11 : 10));
+        }
+      }
+
+      function renderLilyBouquet(variant) {
+        const sway = 0.11;
+        const stems = [
+          { hx: 0.0,   hy: 0.64, hz: -0.05, s: 0.92, tx: 0.42, tz: 0.04,  bx: 0.0,  by: -1.42, bz: 0.0 },
+          { hx: -0.94, hy: 0.12, hz: 0.32,  s: 0.80, tx: 0.38, tz: 0.42,  bx: -0.1, by: -1.42, bz: 0.04 },
+          { hx: 0.92,  hy: 0.16, hz: -0.22, s: 0.80, tx: 0.34, tz: -0.44, bx: 0.1,  by: -1.42, bz: -0.04 }
+        ];
+
+        for (const st of stems) {
+          renderTube(22, 8, (t) => {
+            const x = st.bx * (1 - t) + st.hx * Math.pow(t, 0.85);
+            const y = st.by * (1 - t) + st.hy * t;
+            const z = st.bz * (1 - t) + st.hz * Math.pow(t, 0.85);
+            const hF = Math.max(0, (y + 1.8) * 0.36);
+            return [
+              x + Math.sin(time * 1.5 + y * 0.75) * sway * hF,
+              y,
+              z + Math.cos(time * 1.15 + x * 0.7) * sway * 0.55 * hF
+            ];
+          }, (t) => 0.046 - 0.01 * t, 16, 0.95);
+
+          for (let li = 0; li < 4; li++) {
+            const lt = 0.25 + li * 0.16;
+            const lx = st.bx * (1 - lt) + st.hx * Math.pow(lt, 0.85);
+            const ly = st.by * (1 - lt) + st.hy * lt;
+            const lz = st.bz * (1 - lt) + st.hz * Math.pow(lt, 0.85);
+            drawLilyLeaf(lx, ly, lz, li * 2.2 + st.hx, 1.12, 0.78, 0.17, sway);
+          }
+
+          drawLilyHead(st.hx, st.hy, st.hz, st.s, st.tx, st.tz, variant, 18, 22, sway);
+        }
+
+        const buds = [
+          { hx: -0.44, hy: 1.02, hz: -0.28, tx: 0.18, tz: 0.32, s: 0.68 },
+          { hx: 0.48,  hy: 0.94, hz: 0.26,  tx: 0.22, tz: -0.36, s: 0.64 }
+        ];
+        for (const b of buds) {
+          renderTube(14, 6, (t) => {
+            const x = b.hx * Math.pow(t, 0.9) * 0.95;
+            const y = -1.25 * (1 - t) + b.hy * t;
+            const z = b.hz * Math.pow(t, 0.9);
+            const hF = Math.max(0, (y + 1.8) * 0.36);
+            return [
+              x + Math.sin(time * 1.5 + y * 0.75) * sway * hF,
+              y,
+              z + Math.cos(time * 1.15 + x * 0.7) * sway * 0.55 * hF
+            ];
+          }, () => 0.032, 16, 0.92);
+          drawLilyBud(b.hx, b.hy, b.hz, b.s, b.tx, b.tz, variant, sway);
+        }
+
+        renderTube(24, 7, (t) => {
+          const ang = t * Math.PI * 2;
+          return [0.22 * Math.cos(ang), -0.95, 0.22 * Math.sin(ang)];
+        }, () => 0.042, variant === "tiger" ? 8 : 0, 1.0);
+
+        drawAtmosphere();
+      }
+
+      function renderHeroLily() {
+        const sway = 0.08;
+        renderTube(28, 10, (t) => {
+          const y = 0.1 - t * 1.85;
+          const hF = Math.max(0, (y + 1.8) * 0.36);
+          return [
+            Math.sin(t * 2.2) * 0.09 + Math.sin(time * 1.5 + y * 0.75) * sway * hF,
+            y,
+            Math.cos(t * 1.8) * 0.06
+          ];
+        }, (t) => 0.062 - 0.012 * t, 16, 0.95);
+
+        for (let i = 0; i < 6; i++) {
+          const lt = 0.22 + i * 0.11;
+          const y = 0.1 - lt * 1.85;
+          drawLilyLeaf(Math.sin(lt * 2.2) * 0.09, y, 0, i * 2.39, 1.18, 0.92, 0.19, sway);
+        }
+
+        drawLilyHead(0, 0.18, 0, 1.3, 0.26, 0.04, "stargazer", 24, 28, sway);
+        drawAtmosphere();
+      }
+
+      function stampBannerBlock(lines, startY, hasSideHearts) {
+        const rowLen = lines[0].length;
+        const startX = Math.floor((W - rowLen) / 2);
+        for (let r = 0; r < lines.length; r++) {
+          const y = startY + r;
+          if (y < 0 || y >= H) continue;
+          const line = lines[r];
+          const rowOff = y * W;
+          for (let i = 0; i < line.length; i++) {
+            const ch = line.charCodeAt(i);
+            if (ch === 32) continue;
+            const x = startX + i;
+            if (x < 0 || x >= W) continue;
+            charBuf[rowOff + x] = ch;
+            const isHeart = hasSideHearts && (i < 10 || i >= rowLen - 10);
+            if (isHeart) {
+              colBuf[rowOff + x] = Math.sin(time * 3.6 + r * 0.4) > 0.2 ? 2 : 3;
+            } else {
+              const wave = Math.sin(x * 0.14 - time * 2.6 + r * 0.5);
+              colBuf[rowOff + x] = wave > 0.62 ? 11 : (wave > -0.15 ? 7 : 6);
+            }
+          }
+        }
+      }
+
+      function drawDedicationBanner() {
+        if (W >= 112) {
+          stampBannerBlock(WIDE_BANNER, H - 6, true);
+        } else if (W >= 60) {
+          // 2-tier mobile layout: "Love you," stacked neatly over "♥ Sarah ♥"
+          stampBannerBlock(STACK_TOP, H - 11, false);
+          stampBannerBlock(STACK_BOT, H - 5, true);
+        } else {
+          stampBannerBlock(TINY_BANNER, H - 4, false);
+        }
+      }
+
+      function flushToDOM() {
+        if (!colorMode) {
+          let out = "";
+          for (let y = 0; y < H; y++) {
+            const rowOff = y * W;
+            for (let x = 0; x < W; x++) out += String.fromCharCode(charBuf[rowOff + x]);
+            if (y < H - 1) out += "\n";
+          }
+          stage.textContent = out;
+          return;
+        }
+
+        let html = "";
+        for (let y = 0; y < H; y++) {
+          const rowOff = y * W;
+          let curCol = -1;
+          let run = "";
+
+          for (let x = 0; x < W; x++) {
+            const ch = charBuf[rowOff + x];
+            const col = colBuf[rowOff + x];
+            if (ch === 32) {
+              run += " ";
+            } else if (col === curCol) {
+              run += String.fromCharCode(ch);
+            } else {
+              if (run.length > 0) {
+                html += curCol >= 0 ? `<span class="c${curCol}">${run}</span>` : run;
+              }
+              curCol = col;
+              run = String.fromCharCode(ch);
+            }
+          }
+          if (run.length > 0) {
+            html += curCol >= 0 ? `<span class="c${curCol}">${run}</span>` : run;
+          }
+          if (y < H - 1) html += "\n";
+        }
+        stage.innerHTML = html;
+      }
+
+      let lastTs = performance.now();
+      let fpsFrames = 0, fpsTimer = 0;
+
+      function tick(now) {
+        requestAnimationFrame(tick);
+        const dt = Math.min(0.05, (now - lastTs) / 1000);
+        lastTs = now;
+
+        if (!paused) {
+          time += dt;
+          if (autoSpin && pointers.size === 0) yaw += dt * 0.32;
+          if (bloom < bloomTarget) bloom = Math.min(bloomTarget, bloom + dt * 0.44);
+        }
+
+        zBuf.fill(0);
+        charBuf.fill(32);
+        colBuf.fill(0);
+
+        cosY = Math.cos(yaw);
+        sinY = Math.sin(yaw);
+        cosP = Math.cos(pitch);
+        sinP = Math.sin(pitch);
+        camDist = 5.4 / zoom;
+
+        if (scene === "hero") renderHeroLily();
+        else if (scene === "casablanca") renderLilyBouquet("casablanca");
+        else if (scene === "tiger") renderLilyBouquet("tiger");
+        else renderLilyBouquet("stargazer");
+
+        drawDedicationBanner();
+        flushToDOM();
+
+        fpsFrames++;
+        fpsTimer += dt;
+        if (fpsTimer >= 0.5) {
+          const fps = Math.round(fpsFrames / fpsTimer);
+          statsEl.textContent = `${W} \u00d7 ${H} \u00b7 ${fps} FPS`;
+          fpsFrames = 0;
+          fpsTimer = 0;
+        }
+      }
+
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
