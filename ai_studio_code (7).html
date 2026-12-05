@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Lilies for Sarah · Photoreal 3D ASCII</title>
+  <style>
+    :root {
+      --panel: rgba(14, 15, 26, 0.84);
+      --border: rgba(255, 175, 210, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      -webkit-text-size-adjust: none;
+      text-size-adjust: none;
+      background: #06070d;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    header {
+      width: 100%;
+      max-width: 1240px;
+      padding: 8px 16px 2px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 2;
+      flex-shrink: 0;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    h1 {
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #ffe4ef;
+      white-space: nowrap;
+    }
+
+    .subtitle {
+      font-size: 0.72rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stats {
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.68rem;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 4px;
+      cursor: grab;
+      touch-action: none;
+      overflow: hidden;
+    }
+
+    main:active {
+      cursor: grabbing;
+    }
+
+    #ascii-canvas {
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    footer {
+      width: 100%;
+      padding: 4px 10px 10px;
+      display: flex;
+      justify-content: center;
+      z-index: 2;
+      flex-shrink: 0;
+    }
+
+    .controls {
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 6px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      max-width: 100%;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    .divider {
+      width: 1px;
+      height: 18px;
+      background: var(--border);
+      margin: 0 3px;
+    }
+
+    button {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.74rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    button:hover {
+      background: rgba(255, 130, 180, 0.16);
+      border-color: rgba(255, 160, 200, 0.35);
+    }
+
+    button.active {
+      background: rgba(255, 71, 126, 0.28);
+      border-color: rgba(255, 115, 168, 0.75);
+      color: #ffe2ee;
+    }
+
+    @media (max-width: 640px) {
+      header { padding: 5px 12px 1px; }
+      h1 { font-size: 0.8rem; }
+      .subtitle { display: none; }
+      .stats { font-size: 0.65rem; }
+      footer { padding: 2px 6px 8px; }
+      .controls { padding: 5px 7px; gap: 4px; border-radius: 12px; }
+      .divider { display: none; }
+      button { padding: 5px 7px; font-size: 0.68rem; border-radius: 7px; }
+    }
+
+    @media (max-height: 440px) {
+      header { padding: 3px 10px 0; }
+      footer { padding: 2px 6px 4px; }
+      button { padding: 4px 7px; font-size: 0.66rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-group">
+      <h1>Lilies for Sarah</h1>
+      <span class="subtitle">Drag to orbit &middot; Pinch / Scroll to zoom &middot; Double-tap to bloom</span>
+    </div>
+    <div class="stats" id="stats">Initializing...</div>
+  </header>
+
+  <main id="viewport">
+    <canvas id="ascii-canvas" aria-label="Photorealistic 3D Animated ASCII Lilies for Sarah"></canvas>
+  </main>
+
+  <footer>
+    <div class="controls">
+      <button class="scene-btn active" data-scene="stargazer">Stargazer</button>
+      <button class="scene-btn" data-scene="hero">Macro Hero</button>
+      <button class="scene-btn" data-scene="casablanca">Casablanca</button>
+      <button class="scene-btn" data-scene="tiger">Tiger</button>
+      <div class="divider"></div>
+      <button id="btn-bloom">Re-Bloom</button>
+      <button id="btn-detail">Detail: Ultra</button>
+      <button id="btn-spin" class="active">Spin</button>
+      <button id="btn-pause">Pause</button>
+      <button id="btn-copy">Copy ASCII</button>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const RAMP = " .'`^\",:;Il!i~+_-?][}{1)(|/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
+      const RAMP_LEN = RAMP.length;
+
+      const canvas = document.getElementById("ascii-canvas");
+      const ctx = canvas.getContext("2d", { alpha: false });
+      const viewport = document.getElementById("viewport");
+      const statsEl = document.getElementById("stats");
+
+      const testBuf = new ArrayBuffer(4);
+      new Uint32Array(testBuf)[0] = 0x0a0b0c0d;
+      const IS_LE = new Uint8Array(testBuf)[0] === 0x0d;
+
+      let W = 140;
+      let H = 120;
+      let SIZE = W * H;
+      let cellW = 8;
+      let cellH = 14;
+      let dpr = 2;
+      let charAspect = 1.75;
+      let detailMode = 0;
+
+      let zBuf = new Float32Array(SIZE);
+      let charBuf = new Uint8Array(SIZE);
+      let rgbBuf = new Uint8Array(SIZE * 3);
+
+      let imgData = null;
+      let buf32 = null;
+      let bgBuf32 = null;
+      let bgRGB = null;
+
+      const glyphMasks = new Array(128);
+
+      // Banner layout state (computed on resize so hearts never overlap text)
+      let bannerRows = 16;
+      let flowerBottomRow = H - 17;
+      let bannerAlpha = new Float32Array(1);
+      let heartRadiusRows = 5;
+      let heartHalfCols = 10;
+      let leftHeartCX = 14;
+      let rightHeartCX = 126;
+
+      let baseProjScale = 64;
+      let centerY = 50;
+
+      const MAX_V = 1200;
+      const vSX = new Float32Array(MAX_V);
+      const vSY = new Float32Array(MAX_V);
+      const vIZ = new Float32Array(MAX_V);
+      const vWX = new Float32Array(MAX_V);
+      const vWY = new Float32Array(MAX_V);
+      const vWZ = new Float32Array(MAX_V);
+      const vNX = new Float32Array(MAX_V);
+      const vNY = new Float32Array(MAX_V);
+      const vNZ = new Float32Array(MAX_V);
+      const vU  = new Float32Array(MAX_V);
+      const vV  = new Float32Array(MAX_V);
+
+      let scene = "stargazer";
+      let yaw = 0.18;
+      let pitch = 0.28;
+      let zoom = 1.0;
+      let bloom = 0.08;
+      const bloomTarget = 1.0;
+      let autoSpin = true;
+      let paused = false;
+      let time = 0;
+
+      const L1X = -0.46, L1Y = 0.68, L1Z = -0.57;
+      const L2X = 0.44, L2Y = 0.46, L2Z = 0.77;
+      const H1Len = Math.hypot(L1X, L1Y, L1Z - 1.0);
+      const H1X = L1X / H1Len, H1Y = L1Y / H1Len, H1Z = (L1Z - 1.0) / H1Len;
+
+      let cosY = 1, sinY = 0, cosP = 1, sinP = 0;
+      let camDist = 5.4;
+
+      function clamp01(x) { return x < 0 ? 0 : (x > 1 ? 1 : x); }
+      function smoothstep(e0, e1, x) {
+        const t = clamp01((x - e0) / (e1 - e0));
+        return t * t * (3 - 2 * t);
+      }
+      function lerp(a, b, t) { return a + (b - a) * t; }
+      function hash2(ix, iy, seed) {
+        const n = Math.sin(ix * 127.1 + iy * 311.7 + seed * 74.7) * 43758.5453;
+        return n - Math.floor(n);
+      }
+
+      function buildGlyphAtlas() {
+        const gCan = document.createElement("canvas");
+        gCan.width = cellW;
+        gCan.height = cellH;
+        const gCtx = gCan.getContext("2d", { willReadFrequently: true });
+        const fontSize = Math.max(5, Math.round(cellH * 0.92));
+        gCtx.font = `600 ${fontSize}px ui-monospace, "SF Mono", Menlo, Consolas, "Courier New", monospace`;
+        gCtx.textBaseline = "middle";
+        gCtx.textAlign = "center";
+
+        for (let code = 32; code < 127; code++) {
+          gCtx.clearRect(0, 0, cellW, cellH);
+          gCtx.fillStyle = "#ffffff";
+          gCtx.fillText(String.fromCharCode(code), cellW * 0.5, cellH * 0.52);
+          const d = gCtx.getImageData(0, 0, cellW, cellH).data;
+          const mask = new Uint8Array(cellW * cellH);
+          for (let i = 0; i < mask.length; i++) {
+            mask[i] = Math.min(255, (d[i * 4 + 3] * 1.22) | 0);
+          }
+          glyphMasks[code] = mask;
+        }
+      }
+
+      function buildBannerBitmap() {
+        const bW = W;
+        const bH = Math.max(14, Math.round(bannerRows * charAspect));
+        const bCan = document.createElement("canvas");
+        bCan.width = bW;
+        bCan.height = bH;
+        const bCtx = bCan.getContext("2d", { willReadFrequently: true });
+
+        // Size hearts proportionately with guaranteed space left for "Love you, Sarah"
+        heartRadiusRows = Math.min(
+          Math.max(3, Math.floor(bannerRows * 0.35)),
+          Math.max(3, Math.floor((W * 0.095) / charAspect))
+        );
+        heartHalfCols = Math.max(4, Math.round(heartRadiusRows * charAspect * 1.15));
+        const maxHeartHalf = Math.ceil(heartHalfCols * 1.12); // includes peak heartbeat pulse
+        const gapCols = Math.max(3, Math.round(W * 0.025));
+
+        // Strictly reserve left & right columns for hearts + breathing gap
+        const safeTextW = Math.max(24, W - 2 * (maxHeartHalf * 2 + gapCols + 2));
+
+        const label = "Love you, Sarah";
+        let fs = Math.min(bH * 0.86, bW * 0.12);
+        bCtx.font = `italic 700 ${fs}px Georgia, "Times New Roman", Palatino, serif`;
+        const m = bCtx.measureText(label);
+        const visualW = Math.max(
+          m.width,
+          (m.actualBoundingBoxLeft || 0) + (m.actualBoundingBoxRight || m.width)
+        );
+        if (visualW > safeTextW) {
+          fs = fs * (safeTextW / visualW);
+        }
+
+        bCtx.font = `italic 700 ${Math.max(7, fs)}px Georgia, "Times New Roman", Palatino, serif`;
+        bCtx.textAlign = "center";
+        bCtx.textBaseline = "middle";
+        bCtx.fillStyle = "#ffffff";
+        bCtx.fillText(label, bW * 0.5, bH * 0.52);
+
+        const data = bCtx.getImageData(0, 0, bW, bH).data;
+        bannerAlpha = new Float32Array(W * bannerRows);
+        let textMinX = W;
+        let textMaxX = 0;
+
+        for (let r = 0; r < bannerRows; r++) {
+          const sy0 = Math.min(bH - 1, Math.floor(r * charAspect));
+          const sy1 = Math.min(bH - 1, Math.floor((r + 0.5) * charAspect));
+          for (let x = 0; x < W; x++) {
+            const a0 = data[(sy0 * bW + x) * 4 + 3];
+            const a1 = data[(sy1 * bW + x) * 4 + 3];
+            const val = Math.max(a0, a1) / 255;
+            bannerAlpha[r * W + x] = val;
+            if (val >= 0.16) {
+              if (x < textMinX) textMinX = x;
+              if (x > textMaxX) textMaxX = x;
+            }
+          }
+        }
+
+        if (textMinX > textMaxX) {
+          textMinX = Math.floor(W * 0.3);
+          textMaxX = Math.floor(W * 0.7);
+        }
+
+        // Anchor each heart strictly outside [textMinX - gapCols, textMaxX + gapCols]
+        leftHeartCX = Math.max(maxHeartHalf + 1, textMinX - gapCols - maxHeartHalf);
+        rightHeartCX = Math.min(W - 2 - maxHeartHalf, textMaxX + gapCols + maxHeartHalf);
+      }
+
+      function buildBackground() {
+        const pw = canvas.width;
+        const ph = canvas.height;
+        imgData = ctx.createImageData(pw, ph);
+        buf32 = new Uint32Array(imgData.data.buffer);
+        bgBuf32 = new Uint32Array(pw * ph);
+        bgRGB = new Uint8Array(pw * ph * 3);
+
+        const cx = pw * 0.5;
+        const cy = ph * 0.36;
+        const invMaxD = 1 / Math.hypot(cx, ph - cy);
+
+        for (let py = 0; py < ph; py++) {
+          const dy = py - cy;
+          const row = py * pw;
+          for (let px = 0; px < pw; px++) {
+            const dx = px - cx;
+            const d = Math.min(1, Math.hypot(dx, dy) * invMaxD * 1.15);
+            const g = Math.pow(1 - d, 1.8);
+            const r = (7 + g * 24) | 0;
+            const gr = (7 + g * 12) | 0;
+            const b = (13 + g * 28) | 0;
+            const p = row + px;
+            bgRGB[p * 3] = r;
+            bgRGB[p * 3 + 1] = gr;
+            bgRGB[p * 3 + 2] = b;
+            bgBuf32[p] = IS_LE
+              ? (0xff000000 | (b << 16) | (gr << 8) | r)
+              : ((r << 24) | (gr << 16) | (b << 8) | 0xff);
+          }
+        }
+      }
+
+      function configureViewport() {
+        dpr = Math.min(3, window.devicePixelRatio || 1);
+        const availW = Math.max(240, viewport.clientWidth - 6);
+        const availH = Math.max(180, viewport.clientHeight - 4);
+
+        const baseCssCellW = detailMode === 0
+          ? (availW < 560 ? 2.65 : 3.4)
+          : detailMode === 1
+          ? (availW < 560 ? 3.45 : 4.4)
+          : (availW < 560 ? 4.65 : 5.8);
+
+        cellW = Math.max(4, Math.round(baseCssCellW * dpr));
+        cellH = Math.max(7, Math.round(cellW * 1.74));
+        charAspect = cellH / cellW;
+
+        const cssW = cellW / dpr;
+        const cssH = cellH / dpr;
+
+        let newW = Math.floor(availW / cssW);
+        let newH = Math.floor(availH / cssH);
+
+        if (newW > 240) {
+          const factor = newW / 240;
+          cellW = Math.round(cellW * factor);
+          cellH = Math.round(cellW * 1.74);
+          charAspect = cellH / cellW;
+          newW = Math.floor(availW / (cellW / dpr));
+          newH = Math.floor(availH / (cellH / dpr));
+        }
+
+        W = Math.max(64, newW);
+        H = Math.max(42, newH);
+        SIZE = W * H;
+
+        canvas.width = W * cellW;
+        canvas.height = H * cellH;
+        canvas.style.width = (canvas.width / dpr).toFixed(1) + "px";
+        canvas.style.height = (canvas.height / dpr).toFixed(1) + "px";
+
+        zBuf = new Float32Array(SIZE);
+        charBuf = new Uint8Array(SIZE);
+        rgbBuf = new Uint8Array(SIZE * 3);
+
+        bannerRows = Math.max(11, Math.min(22, Math.round(H * 0.145)));
+        flowerBottomRow = H - bannerRows - 1;
+
+        const availFlowerRows = Math.max(20, flowerBottomRow + 1);
+        centerY = availFlowerRows * 0.51;
+
+        const scaleByW = (W * 0.9 * 5.4) / (3.3 * charAspect);
+        const scaleByH = (availFlowerRows * 0.9 * 5.4) / 3.3;
+        baseProjScale = Math.min(scaleByW, scaleByH);
+
+        buildGlyphAtlas();
+        buildBackground();
+        buildBannerBitmap();
+      }
+
+      window.addEventListener("resize", configureViewport);
+      if (window.visualViewport) window.visualViewport.addEventListener("resize", configureViewport);
+      configureViewport();
+
+      const pointers = new Map();
+      let prevPinchDist = 0;
+      let tapStartTime = 0;
+      let tapMoved = false;
+      let lastTapEnd = 0;
+
+      function getPinchDist() {
+        const pts = Array.from(pointers.values());
+        return Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      }
+
+      viewport.addEventListener("pointerdown", (e) => {
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        viewport.setPointerCapture(e.pointerId);
+        if (pointers.size === 1) {
+          tapStartTime = performance.now();
+          tapMoved = false;
+        } else if (pointers.size === 2) {
+          prevPinchDist = getPinchDist();
+          tapMoved = true;
+        }
+      });
+
+      viewport.addEventListener("pointermove", (e) => {
+        if (!pointers.has(e.pointerId)) return;
+        const prev = pointers.get(e.pointerId);
+        const dx = e.clientX - prev.x;
+        const dy = e.clientY - prev.y;
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (pointers.size === 1) {
+          if (Math.abs(dx) > 2 || Math.abs(dy) > 2) tapMoved = true;
+          yaw += dx * 0.0085;
+          pitch = Math.max(-1.1, Math.min(1.3, pitch + dy * 0.0075));
+        } else if (pointers.size === 2) {
+          const dist = getPinchDist();
+          if (prevPinchDist > 0) {
+            zoom = Math.max(0.55, Math.min(2.6, zoom * (dist / prevPinchDist)));
+          }
+          prevPinchDist = dist;
+        }
+      });
+
+      function endPointer(e) {
+        if (pointers.size === 1 && !tapMoved && performance.now() - tapStartTime < 280) {
+          const now = performance.now();
+          if (now - lastTapEnd < 320) {
+            bloom = 0.06;
+            lastTapEnd = 0;
+          } else {
+            lastTapEnd = now;
+          }
+        }
+        pointers.delete(e.pointerId);
+        if (pointers.size < 2) prevPinchDist = 0;
+      }
+
+      viewport.addEventListener("pointerup", endPointer);
+      viewport.addEventListener("pointercancel", endPointer);
+      viewport.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        zoom = Math.max(0.55, Math.min(2.6, zoom - e.deltaY * 0.001));
+      }, { passive: false });
+
+      document.querySelectorAll(".scene-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".scene-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          scene = btn.dataset.scene;
+          bloom = 0.08;
+          zoom = scene === "hero" ? 1.12 : 1.0;
+          pitch = scene === "hero" ? 0.36 : 0.28;
+        });
+      });
+
+      document.getElementById("btn-bloom").addEventListener("click", () => { bloom = 0.06; });
+
+      const detailBtn = document.getElementById("btn-detail");
+      const detailLabels = ["Detail: Ultra", "Detail: Fine", "Detail: Classic"];
+      detailBtn.addEventListener("click", () => {
+        detailMode = (detailMode + 1) % 3;
+        detailBtn.textContent = detailLabels[detailMode];
+        configureViewport();
+      });
+
+      const spinBtn = document.getElementById("btn-spin");
+      spinBtn.addEventListener("click", () => {
+        autoSpin = !autoSpin;
+        spinBtn.classList.toggle("active", autoSpin);
+      });
+
+      const pauseBtn = document.getElementById("btn-pause");
+      pauseBtn.addEventListener("click", () => {
+        paused = !paused;
+        pauseBtn.textContent = paused ? "Play" : "Pause";
+        pauseBtn.classList.toggle("active", paused);
+      });
+
+      const copyBtn = document.getElementById("btn-copy");
+      copyBtn.addEventListener("click", async () => {
+        let txt = "";
+        for (let y = 0; y < H; y++) {
+          const rowOff = y * W;
+          for (let x = 0; x < W; x++) txt += String.fromCharCode(charBuf[rowOff + x]);
+          txt += "\n";
+        }
+        try {
+          await navigator.clipboard.writeText(txt);
+          copyBtn.textContent = "Copied!";
+          setTimeout(() => { copyBtn.textContent = "Copy ASCII"; }, 1400);
+        } catch {
+          copyBtn.textContent = "Err";
+          setTimeout(() => { copyBtn.textContent = "Copy ASCII"; }, 1400);
+        }
+      });
+
+      function writeCell(idx, r, g, b, lumBoost = 1.0) {
+        const cr = Math.min(255, Math.max(0, r | 0));
+        const cg = Math.min(255, Math.max(0, g | 0));
+        const cb = Math.min(255, Math.max(0, b | 0));
+        const p3 = idx * 3;
+        rgbBuf[p3] = cr;
+        rgbBuf[p3 + 1] = cg;
+        rgbBuf[p3 + 2] = cb;
+
+        const lum = clamp01(((0.299 * cr + 0.587 * cg + 0.114 * cb) / 255) * lumBoost);
+        const cIdx = Math.min(RAMP_LEN - 1, Math.max(1, (lum * (RAMP_LEN - 1)) | 0));
+        charBuf[idx] = RAMP.charCodeAt(cIdx);
+      }
+
+      function projectVertex(k, wx, wy, wz) {
+        const x1 = wx * cosY + wz * sinY;
+        const z1 = -wx * sinY + wz * cosY;
+        const y2 = wy * cosP - z1 * sinP;
+        const z2 = wy * sinP + z1 * cosP;
+        const depth = z2 + camDist;
+        if (depth <= 0.35) {
+          vIZ[k] = -1;
+          return;
+        }
+        const iz = 1.0 / depth;
+        vIZ[k] = iz;
+        vSX[k] = W * 0.5 + x1 * baseProjScale * charAspect * iz;
+        vSY[k] = centerY - y2 * baseProjScale * iz;
+      }
+
+      function rasterTriangle(k0, k1, k2, fragFn) {
+        const iz0 = vIZ[k0], iz1 = vIZ[k1], iz2 = vIZ[k2];
+        if (iz0 <= 0 || iz1 <= 0 || iz2 <= 0) return;
+
+        const x0 = vSX[k0], y0 = vSY[k0];
+        const x1 = vSX[k1], y1 = vSY[k1];
+        const x2 = vSX[k2], y2 = vSY[k2];
+
+        const area = (x1 - x0) * (y2 - y0) - (y1 - y0) * (x2 - x0);
+        if (Math.abs(area) < 1e-4) return;
+        const invArea = 1.0 / area;
+
+        const minX = Math.max(0, Math.floor(Math.min(x0, x1, x2)));
+        const maxX = Math.min(W - 1, Math.ceil(Math.max(x0, x1, x2)));
+        const minY = Math.max(0, Math.floor(Math.min(y0, y1, y2)));
+        const maxY = Math.min(flowerBottomRow, Math.ceil(Math.max(y0, y1, y2)));
+        if (minX > maxX || minY > maxY) return;
+
+        for (let py = minY; py <= maxY; py++) {
+          const cy = py + 0.5;
+          const rowOff = py * W;
+          for (let px = minX; px <= maxX; px++) {
+            const cx = px + 0.5;
+            const w0 = ((x2 - x1) * (cy - y1) - (y2 - y1) * (cx - x1)) * invArea;
+            if (w0 < -1e-4) continue;
+            const w1 = ((x0 - x2) * (cy - y2) - (y0 - y2) * (cx - x2)) * invArea;
+            if (w1 < -1e-4) continue;
+            const w2 = 1.0 - w0 - w1;
+            if (w2 < -1e-4) continue;
+
+            const iz = w0 * iz0 + w1 * iz1 + w2 * iz2;
+            const idx = rowOff + px;
+            if (iz <= zBuf[idx]) continue;
+            zBuf[idx] = iz;
+
+            const u = w0 * vU[k0] + w1 * vU[k1] + w2 * vU[k2];
+            const v = w0 * vV[k0] + w1 * vV[k1] + w2 * vV[k2];
+
+            let nx = w0 * vNX[k0] + w1 * vNX[k1] + w2 * vNX[k2];
+            let ny = w0 * vNY[k0] + w1 * vNY[k1] + w2 * vNY[k2];
+            let nz = w0 * vNZ[k0] + w1 * vNZ[k1] + w2 * vNZ[k2];
+            const nLen = Math.hypot(nx, ny, nz) || 1;
+            nx /= nLen; ny /= nLen; nz /= nLen;
+
+            const nx1 = nx * cosY + nz * sinY;
+            const nz1 = -nx * sinY + nz * cosY;
+            const ny2 = ny * cosP - nz1 * sinP;
+            const nz2 = ny * sinP + nz1 * cosP;
+
+            fragFn(idx, u, v, nx1, ny2, nz2, iz);
+          }
+        }
+      }
+
+      function renderMesh(Nu, Nv, evalVertexFn, fragFn) {
+        for (let j = 0; j < Nv; j++) {
+          const v = j / (Nv - 1);
+          const row = j * Nu;
+          for (let i = 0; i < Nu; i++) {
+            const u = (i / (Nu - 1)) * 2 - 1;
+            const k = row + i;
+            vU[k] = u;
+            vV[k] = v;
+            const [wx, wy, wz] = evalVertexFn(u, v);
+            vWX[k] = wx;
+            vWY[k] = wy;
+            vWZ[k] = wz;
+            projectVertex(k, wx, wy, wz);
+          }
+        }
+
+        for (let j = 0; j < Nv; j++) {
+          const j0 = j > 0 ? j - 1 : 0;
+          const j1 = j < Nv - 1 ? j + 1 : Nv - 1;
+          const row = j * Nu;
+          for (let i = 0; i < Nu; i++) {
+            const i0 = i > 0 ? i - 1 : 0;
+            const i1 = i < Nu - 1 ? i + 1 : Nu - 1;
+            const k = row + i;
+
+            const dux = vWX[row + i1] - vWX[row + i0];
+            const duy = vWY[row + i1] - vWY[row + i0];
+            const duz = vWZ[row + i1] - vWZ[row + i0];
+
+            const dvx = vWX[j1 * Nu + i] - vWX[j0 * Nu + i];
+            const dvy = vWY[j1 * Nu + i] - vWY[j0 * Nu + i];
+            const dvz = vWZ[j1 * Nu + i] - vWZ[j0 * Nu + i];
+
+            const nx = duy * dvz - duz * dvy;
+            const ny = duz * dvx - dux * dvz;
+            const nz = dux * dvy - duy * dvx;
+            const len = Math.hypot(nx, ny, nz) || 1;
+            vNX[k] = nx / len;
+            vNY[k] = ny / len;
+            vNZ[k] = nz / len;
+          }
+        }
+
+        for (let j = 0; j < Nv - 1; j++) {
+          const r0 = j * Nu;
+          const r1 = (j + 1) * Nu;
+          for (let i = 0; i < Nu - 1; i++) {
+            const k00 = r0 + i;
+            const k10 = r0 + i + 1;
+            const k01 = r1 + i;
+            const k11 = r1 + i + 1;
+            rasterTriangle(k00, k10, k11, fragFn);
+            rasterTriangle(k00, k11, k01, fragFn);
+          }
+        }
+      }
+
+      function renderTubeMesh(steps, radSteps, spineFn, radiusFn, fragFn) {
+        const eps = 0.015;
+        const Nu = radSteps + 1;
+        const Nv = steps + 1;
+
+        for (let s = 0; s <= steps; s++) {
+          const v = s / steps;
+          const p = spineFn(v);
+          const pNext = spineFn(Math.min(1, v + eps));
+          const pPrev = spineFn(Math.max(0, v - eps));
+          let tx = pNext[0] - pPrev[0];
+          let ty = pNext[1] - pPrev[1];
+          let tz = pNext[2] - pPrev[2];
+          const tLen = Math.hypot(tx, ty, tz) || 1;
+          tx /= tLen; ty /= tLen; tz /= tLen;
+
+          let rx = 0, ry = 0, rz = 1;
+          if (Math.abs(tz) > 0.9) { rx = 1; rz = 0; }
+          let bx = ty * rz - tz * ry;
+          let by = tz * rx - tx * rz;
+          let bz = tx * ry - ty * rx;
+          const bLen = Math.hypot(bx, by, bz) || 1;
+          bx /= bLen; by /= bLen; bz /= bLen;
+
+          const cx = ty * bz - tz * by;
+          const cy = tz * bx - tx * bz;
+          const cz = tx * by - ty * bx;
+
+          const rad = radiusFn(v);
+          const row = s * Nu;
+          for (let a = 0; a <= radSteps; a++) {
+            const u = a / radSteps;
+            const ang = u * Math.PI * 2;
+            const ca = Math.cos(ang), sa = Math.sin(ang);
+            const nx = ca * bx + sa * cx;
+            const ny = ca * by + sa * cy;
+            const nz = ca * bz + sa * cz;
+            const k = row + a;
+            vU[k] = u;
+            vV[k] = v;
+            vNX[k] = nx; vNY[k] = ny; vNZ[k] = nz;
+            const wx = p[0] + rad * nx;
+            const wy = p[1] + rad * ny;
+            const wz = p[2] + rad * nz;
+            vWX[k] = wx; vWY[k] = wy; vWZ[k] = wz;
+            projectVertex(k, wx, wy, wz);
+          }
+        }
+
+        for (let j = 0; j < Nv - 1; j++) {
+          const r0 = j * Nu;
+          const r1 = (j + 1) * Nu;
+          for (let i = 0; i < Nu - 1; i++) {
+            rasterTriangle(r0 + i, r0 + i + 1, r1 + i + 1, fragFn);
+            rasterTriangle(r0 + i, r1 + i + 1, r1 + i, fragFn);
+          }
+        }
+      }
+
+      function renderDewdrop(cx, cy, cz, radius) {
+        renderMesh(8, 6, (u, v) => {
+          const theta = u * Math.PI;
+          const phi = v * Math.PI;
+          const sp = Math.sin(phi);
+          return [
+            cx + radius * sp * Math.cos(theta),
+            cy + radius * Math.cos(phi) * 0.78,
+            cz + radius * sp * Math.sin(theta)
+          ];
+        }, (idx, u, v, nx, ny, nz) => {
+          if (nz > 0) { nx = -nx; ny = -ny; nz = -nz; }
+          const spec = Math.pow(Math.max(0, nx * H1X + ny * H1Y + nz * H1Z), 44);
+          const rim = Math.pow(1 - Math.abs(nz), 2.2) * 0.55;
+          writeCell(idx, 160 + 95 * spec + 70 * rim, 185 + 70 * spec + 60 * rim, 225 + 30 * spec + 30 * rim, 1.15);
+        });
+      }
+
+      function headToWorld(lx, ly, lz, hx, hy, hz, ctx, stx, ctz, stz, swayAmt) {
+        const y1 = ly * ctx - lz * stx;
+        const z1 = ly * stx + lz * ctx;
+        const x2 = lx * ctz - y1 * stz;
+        const y2 = lx * stz + y1 * ctz;
+        const wx = hx + x2;
+        const wy = hy + y2;
+        const wz = hz + z1;
+        const hF = Math.max(0, (wy + 1.8) * 0.36);
+        const sx = Math.sin(time * 1.45 + wy * 0.75) * swayAmt * hF;
+        const sz = Math.cos(time * 1.1 + wx * 0.7) * swayAmt * 0.55 * hF;
+        return [wx + sx, wy, wz + sz];
+      }
+
+      function drawLilyHead(hx, hy, hz, scaleF, tiltX, tiltZ, variant, nu, nv, swayAmt, addDew = false) {
+        const ctx = Math.cos(tiltX), stx = Math.sin(tiltX);
+        const ctz = Math.cos(tiltZ), stz = Math.sin(tiltZ);
+
+        for (let i = 0; i < 6; i++) {
+          const isInner = i % 2 === 1;
+          const alpha = i * (Math.PI / 3);
+          const ca = Math.cos(alpha), sa = Math.sin(alpha);
+          const beta = (isInner ? 0.88 : 1.02) * (0.22 + 0.8 * bloom);
+          const cb = Math.cos(beta), sb = Math.sin(beta);
+
+          const pL = (isInner ? 1.26 : 1.3) * scaleF;
+          const pW = (isInner ? 0.46 : 0.37) * scaleF;
+          const rOff = (isInner ? 0.04 : 0.075) * scaleF;
+
+          const evalPetal = (u, v) => {
+            const wProf = Math.sin(Math.PI * Math.pow(Math.max(0, v), 0.7)) * (1 - 0.16 * v);
+            const px = u * wProf * pW;
+            const py = v * pL;
+
+            const throatCup = -0.24 * (1 - v) * u * u * scaleF;
+            const midKeel = -0.075 * Math.exp(-12 * u * u) * (1 - 0.55 * v) * scaleF;
+            const tipCurl = 0.68 * bloom * Math.pow(Math.max(0, v - 0.34) / 0.66, 2.15) * scaleF;
+            const edgeCrisp = 0.034 * Math.sin(v * 20 + i * 1.5) * u * u * Math.sin(Math.PI * v) * scaleF;
+            const pz = throatCup + midKeel + tipCurl + edgeCrisp;
+
+            const yt = py * cb - pz * sb;
+            const zt = py * sb + pz * cb + rOff;
+            return headToWorld(px * ca + zt * sa, yt, -px * sa + zt * ca, hx, hy, hz, ctx, stx, ctz, stz, swayAmt);
+          };
+
+          const fragPetal = (idx, u, v, nx, ny, nz) => {
+            const rawDot1 = nx * L1X + ny * L1Y + nz * L1Z;
+            const rawDot2 = nx * L2X + ny * L2Y + nz * L2Z;
+            if (nz > 0) { nx = -nx; ny = -ny; nz = -nz; }
+
+            const veinFreq = u * (22 + 10 * v);
+            const veinWave = Math.cos(veinFreq);
+            const veinBump = -Math.sin(veinFreq) * 0.15 * (0.3 + 0.7 * Math.sin(Math.PI * v));
+            const bLen = Math.hypot(nx + veinBump, ny, nz) || 1;
+            const bnx = (nx + veinBump) / bLen;
+            const bny = ny / bLen;
+            const bnz = nz / bLen;
+
+            const diff1 = Math.max(0, bnx * L1X + bny * L1Y + bnz * L1Z);
+            const spec1 = Math.pow(Math.max(0, bnx * H1X + bny * H1Y + bnz * H1Z), 26);
+            const fresnel = Math.pow(1 - Math.min(1, Math.abs(bnz)), 2.5);
+            const skyFill = 0.5 + 0.5 * bny;
+
+            const thickness = 0.25 + 0.75 * (1 - Math.abs(u)) * (1 - 0.6 * v);
+            const sss = (Math.max(0, -rawDot1) * 0.5 + Math.max(0, rawDot2) * 0.85) * (1.15 - 0.65 * thickness);
+
+            let pr, pg, pb;
+            const absU = Math.abs(u);
+            const veinDark = Math.pow(0.5 + 0.5 * veinWave, 4);
+            const nectary = smoothstep(0.27, 0.03, v) * smoothstep(0.24, 0.0, absU);
+
+            if (variant === "casablanca") {
+              pr = lerp(246, 255, v) - veinDark * 12;
+              pg = lerp(240, 252, v) - veinDark * 11;
+              pb = lerp(236, 254, v) - veinDark * 6;
+              pr = lerp(pr, 152, nectary);
+              pg = lerp(pg, 214, nectary);
+              pb = lerp(pb, 98, nectary);
+            } else if (variant === "tiger") {
+              pr = lerp(225, 255, v) - veinDark * 18;
+              pg = lerp(88, 152, v) - veinDark * 20;
+              pb = lerp(16, 26, v);
+
+              const su = u * 9.5, sv = v * 15.0;
+              const cu = Math.floor(su), cv = Math.floor(sv);
+              const jx = cu + 0.3 + 0.4 * hash2(cu, cv, i + 1);
+              const jy = cv + 0.3 + 0.4 * hash2(cu + 17, cv + 31, i + 1);
+              const sr = 0.1 + 0.16 * hash2(cu + 41, cv + 13, i + 1);
+              const d = Math.hypot(su - jx, sv - jy);
+              const zone = smoothstep(0.12, 0.22, v) * smoothstep(0.82, 0.62, v) * smoothstep(0.75, 0.5, absU);
+              const spot = smoothstep(sr, sr * 0.4, d) * zone;
+              pr = lerp(pr, 58, spot);
+              pg = lerp(pg, 14, spot);
+              pb = lerp(pb, 12, spot);
+            } else {
+              const edgeNoise = 0.055 * Math.sin(v * 26 + i * 2.1) + 0.025 * Math.sin(u * 20 + v * 36);
+              const pinkDist = Math.max(absU * 1.15, (v - 0.12) * 0.96) + edgeNoise;
+              const whiteMask = smoothstep(0.68, 0.85, pinkDist);
+
+              pr = lerp(224 - veinDark * 36, 252, whiteMask);
+              pg = lerp(34 - veinDark * 16, 244, whiteMask);
+              pb = lerp(114 - veinDark * 22, 249, whiteMask);
+
+              pr = lerp(pr, 155, nectary);
+              pg = lerp(pg, 218, nectary);
+              pb = lerp(pb, 96, nectary);
+
+              const su = u * 9.5, sv = v * 15.5;
+              const cu = Math.floor(su), cv = Math.floor(sv);
+              const jx = cu + 0.3 + 0.4 * hash2(cu, cv, i);
+              const jy = cv + 0.3 + 0.4 * hash2(cu + 19, cv + 37, i);
+              const sr = 0.095 + 0.155 * hash2(cu + 53, cv + 11, i);
+              const d = Math.hypot(su - jx, sv - jy);
+              const spotZone = smoothstep(0.14, 0.24, v) * smoothstep(0.72, 0.52, v) * smoothstep(0.65, 0.42, absU);
+              const spot = smoothstep(sr, sr * 0.38, d) * spotZone;
+
+              pr = lerp(pr, 68, spot);
+              pg = lerp(pg, 6, spot);
+              pb = lerp(pb, 34, spot);
+            }
+
+            const lightSum = 0.24 + 0.18 * skyFill + 0.72 * diff1;
+            const sssR = 255;
+            const sssG = variant === "casablanca" ? 235 : (variant === "tiger" ? 130 : 65);
+            const sssB = variant === "casablanca" ? 205 : (variant === "tiger" ? 25 : 135);
+            const gloss = spec1 * (0.28 + 0.45 * nectary) * 255;
+            const rim = fresnel * 48;
+
+            writeCell(
+              idx,
+              pr * lightSum + sssR * sss * 0.48 + gloss + rim,
+              pg * lightSum + sssG * sss * 0.42 + gloss * 0.96 + rim * 0.82,
+              pb * lightSum + sssB * sss * 0.44 + gloss * 0.98 + rim * 0.94,
+              1.05
+            );
+          };
+
+          renderMesh(nu, nv, evalPetal, fragPetal);
+
+          if (addDew && bloom > 0.7 && (i === 0 || i === 2 || i === 5)) {
+            const [dx, dy, dz] = evalPetal(i === 0 ? 0.28 : -0.25, i === 2 ? 0.48 : 0.62);
+            renderDewdrop(dx, dy + 0.015, dz + 0.012, 0.028 * scaleF);
+          }
+        }
+
+        const reach = 0.32 + 0.68 * bloom;
+        for (let s = 0; s < 6; s++) {
+          const sAng = s * (Math.PI / 3) + 0.52;
+          const sca = Math.cos(sAng), ssa = Math.sin(sAng);
+
+          renderTubeMesh(11, 6, (v) => {
+            const rad = (0.04 + 0.37 * Math.sin(v * Math.PI * 0.62)) * scaleF * reach;
+            const ly = (0.04 + 0.88 * v - 0.1 * v * v + 0.08 * Math.pow(v, 4)) * scaleF;
+            return headToWorld(rad * sca, ly, rad * ssa, hx, hy, hz, ctx, stx, ctz, stz, swayAmt);
+          }, (v) => (0.022 - 0.008 * v) * scaleF, (idx, u, v, nx, ny, nz) => {
+            const diff = 0.28 + 0.72 * Math.max(0, nx * L1X + ny * L1Y + nz * L1Z);
+            const r = lerp(165, variant === "casablanca" ? 248 : 255, v) * diff;
+            const g = lerp(218, variant === "casablanca" ? 248 : 196, v) * diff;
+            const b = lerp(120, variant === "casablanca" ? 236 : 226, v) * diff;
+            writeCell(idx, r, g, b, 1.1);
+          });
+
+          const tipRad = 0.37 * scaleF * reach;
+          const tipY = 0.90 * scaleF;
+          const aHalf = 0.105 * scaleF;
+          const tx = -ssa * aHalf, tz = sca * aHalf;
+          renderTubeMesh(7, 7, (v) => {
+            const off = v * 2 - 1;
+            const lx = tipRad * sca + tx * off;
+            const lz = tipRad * ssa + tz * off;
+            const ly = tipY + 0.032 * (1 - off * off) * scaleF;
+            return headToWorld(lx, ly, lz, hx, hy, hz, ctx, stx, ctz, stz, swayAmt);
+          }, (v) => 0.038 * scaleF * Math.sin(Math.PI * (0.18 + 0.64 * v)), (idx, u, v, nx, ny, nz) => {
+            const diff = 0.3 + 0.7 * Math.max(0, nx * L1X + ny * L1Y + nz * L1Z);
+            const grain = hash2((u * 40) | 0, (v * 30) | 0, s + 9);
+            writeCell(idx, (205 + 50 * grain) * diff, (112 + 95 * grain) * diff, (18 + 38 * grain) * diff, 1.12);
+          });
+        }
+
+        renderTubeMesh(12, 6, (v) => {
+          const lx = 0.08 * Math.sin(v * Math.PI * 0.7) * scaleF;
+          const ly = (0.04 + 1.04 * v) * scaleF;
+          const lz = 0.04 * v * scaleF;
+          return headToWorld(lx, ly, lz, hx, hy, hz, ctx, stx, ctz, stz, swayAmt);
+        }, (v) => (0.032 - 0.01 * v) * scaleF, (idx, u, v, nx, ny, nz) => {
+          const diff = 0.28 + 0.72 * Math.max(0, nx * L1X + ny * L1Y + nz * L1Z);
+          writeCell(idx, lerp(138, 226, v) * diff, lerp(205, 195, v) * diff, lerp(102, 214, v) * diff, 1.08);
+        });
+
+        for (let l = 0; l < 3; l++) {
+          const la = (l / 3) * Math.PI * 2;
+          const [sx, sy, sz] = headToWorld(
+            0.08 * Math.sin(Math.PI * 0.7) * scaleF + 0.028 * Math.cos(la) * scaleF,
+            1.1 * scaleF,
+            0.04 * scaleF + 0.028 * Math.sin(la) * scaleF,
+            hx, hy, hz, ctx, stx, ctz, stz, swayAmt
+          );
+          renderDewdrop(sx, sy, sz, 0.026 * scaleF);
+        }
+      }
+
+      function drawLilyBud(bx, by, bz, scaleF, tiltX, tiltZ, variant, swayAmt) {
+        const ctx = Math.cos(tiltX), stx = Math.sin(tiltX);
+        const ctz = Math.cos(tiltZ), stz = Math.sin(tiltZ);
+        renderMesh(18, 18, (u, v) => {
+          const ang = u * Math.PI;
+          const rad = 0.21 * scaleF * Math.sin(Math.PI * Math.pow(Math.max(0, v), 0.62)) * (1 + 0.14 * Math.cos(3 * ang));
+          return headToWorld(rad * Math.cos(ang), v * 0.94 * scaleF, rad * Math.sin(ang), bx, by, bz, ctx, stx, ctz, stz, swayAmt);
+        }, (idx, u, v, nx, ny, nz) => {
+          if (nz > 0) { nx = -nx; ny = -ny; nz = -nz; }
+          const diff = 0.28 + 0.72 * Math.max(0, nx * L1X + ny * L1Y + nz * L1Z);
+          const spec = Math.pow(Math.max(0, nx * H1X + ny * H1Y + nz * H1Z), 20) * 60;
+          const blush = smoothstep(0.28, 0.85, v);
+          const tipR = variant === "casablanca" ? 244 : (variant === "tiger" ? 245 : 228);
+          const tipG = variant === "casablanca" ? 246 : (variant === "tiger" ? 132 : 84);
+          const tipB = variant === "casablanca" ? 236 : (variant === "tiger" ? 36 : 148);
+          writeCell(idx, lerp(112, tipR, blush) * diff + spec, lerp(182, tipG, blush) * diff + spec, lerp(88, tipB, blush) * diff + spec, 1.05);
+        });
+      }
+
+      function drawLilyLeaf(ox, oy, oz, alpha, beta, len, wid, swayAmt) {
+        const ca = Math.cos(alpha), sa = Math.sin(alpha);
+        const cb = Math.cos(beta), sb = Math.sin(beta);
+        renderMesh(10, 16, (u, v) => {
+          const wProf = Math.sin(Math.PI * Math.pow(Math.max(0, v), 0.6)) * (1 - 0.18 * v);
+          const px = u * wProf * wid;
+          const py = v * len;
+          const pz = -0.1 * Math.abs(u) * wid - 0.34 * v * v * len;
+          const yt = py * cb - pz * sb;
+          const zt = py * sb + pz * cb;
+          const wx = ox + (px * ca + zt * sa);
+          const wy = oy + yt;
+          const wz = oz + (-px * sa + zt * ca);
+          const hF = Math.max(0, (wy + 1.8) * 0.36);
+          return [
+            wx + Math.sin(time * 1.45 + wy * 0.75) * swayAmt * hF,
+            wy,
+            wz + Math.cos(time * 1.1 + wx * 0.7) * swayAmt * 0.55 * hF
+          ];
+        }, (idx, u, v, nx, ny, nz) => {
+          const rawDot = nx * L1X + ny * L1Y + nz * L1Z;
+          if (nz > 0) { nx = -nx; ny = -ny; nz = -nz; }
+          const diff = 0.25 + 0.75 * Math.max(0, nx * L1X + ny * L1Y + nz * L1Z);
+          const spec = Math.pow(Math.max(0, nx * H1X + ny * H1Y + nz * H1Z), 18) * 48;
+          const vein = Math.pow(0.5 + 0.5 * Math.cos(u * 20), 4) * 18;
+          const sss = Math.max(0, -rawDot) * 0.32;
+          writeCell(
+            idx,
+            (28 + vein * 0.5) * diff + sss * 95 + spec * 0.85,
+            (108 + 32 * v + vein) * diff + sss * 155 + spec,
+            (42 + vein * 0.4) * diff + sss * 45 + spec * 0.8,
+            1.05
+          );
+        });
+      }
+
+      function drawAtmosphere() {
+        for (let i = 0; i < 32; i++) {
+          const seed = i * 19.37;
+          const wx = Math.sin(time * (0.35 + (i % 4) * 0.08) + seed) * 2.0;
+          const wy = ((time * (0.18 + (i % 3) * 0.06) + i * 0.55) % 3.2) - 1.5;
+          const wz = Math.cos(time * (0.3 + (i % 5) * 0.06) + seed * 1.2) * 1.8;
+
+          const x1 = wx * cosY + wz * sinY;
+          const z1 = -wx * sinY + wz * cosY;
+          const y2 = wy * cosP - z1 * sinP;
+          const z2 = wy * sinP + z1 * cosP;
+          const depth = z2 + camDist;
+          if (depth <= 0.35) continue;
+          const iz = 1.0 / depth;
+          const sx = Math.round(W * 0.5 + x1 * baseProjScale * charAspect * iz);
+          const sy = Math.round(centerY - y2 * baseProjScale * iz);
+          if (sx < 0 || sx >= W || sy < 0 || sy > flowerBottomRow) continue;
+          const idx = sy * W + sx;
+          if (iz <= zBuf[idx]) continue;
+          zBuf[idx] = iz;
+
+          const pulse = 0.45 + 0.55 * Math.sin(time * 3.4 + seed);
+          const isRose = i % 3 === 0;
+          const p3 = idx * 3;
+          rgbBuf[p3] = (255 * pulse) | 0;
+          rgbBuf[p3 + 1] = ((isRose ? 115 : 225) * pulse) | 0;
+          rgbBuf[p3 + 2] = ((isRose ? 175 : 135) * pulse) | 0;
+          charBuf[idx] = pulse > 0.72 ? 42 : (pulse > 0.48 ? 43 : 46);
+        }
+      }
+
+      function stemFrag(idx, u, v, nx, ny, nz) {
+        if (nz > 0) { nx = -nx; ny = -ny; nz = -nz; }
+        const diff = 0.25 + 0.75 * Math.max(0, nx * L1X + ny * L1Y + nz * L1Z);
+        const spec = Math.pow(Math.max(0, nx * H1X + ny * H1Y + nz * H1Z), 16) * 42;
+        const fiber = Math.cos(u * 24) * 8;
+        writeCell(idx, (42 + fiber) * diff + spec * 0.8, (112 + fiber) * diff + spec, (48 + fiber * 0.5) * diff + spec * 0.7, 1.05);
+      }
+
+      function renderLilyBouquet(variant) {
+        const sway = 0.10;
+        const stems = [
+          { hx: 0.0,   hy: 0.64, hz: -0.05, s: 0.92, tx: 0.42, tz: 0.04,  bx: 0.0,  by: -1.42, bz: 0.0 },
+          { hx: -0.94, hy: 0.12, hz: 0.32,  s: 0.80, tx: 0.38, tz: 0.42,  bx: -0.1, by: -1.42, bz: 0.04 },
+          { hx: 0.92,  hy: 0.16, hz: -0.22, s: 0.80, tx: 0.34, tz: -0.44, bx: 0.1,  by: -1.42, bz: -0.04 }
+        ];
+
+        for (const st of stems) {
+          renderTubeMesh(18, 7, (t) => {
+            const x = st.bx * (1 - t) + st.hx * Math.pow(t, 0.85);
+            const y = st.by * (1 - t) + st.hy * t;
+            const z = st.bz * (1 - t) + st.hz * Math.pow(t, 0.85);
+            const hF = Math.max(0, (y + 1.8) * 0.36);
+            return [
+              x + Math.sin(time * 1.45 + y * 0.75) * sway * hF,
+              y,
+              z + Math.cos(time * 1.1 + x * 0.7) * sway * 0.55 * hF
+            ];
+          }, (t) => 0.045 - 0.01 * t, stemFrag);
+
+          for (let li = 0; li < 4; li++) {
+            const lt = 0.25 + li * 0.16;
+            const lx = st.bx * (1 - lt) + st.hx * Math.pow(lt, 0.85);
+            const ly = st.by * (1 - lt) + st.hy * lt;
+            const lz = st.bz * (1 - lt) + st.hz * Math.pow(lt, 0.85);
+            drawLilyLeaf(lx, ly, lz, li * 2.2 + st.hx, 1.12, 0.78, 0.17, sway);
+          }
+
+          drawLilyHead(st.hx, st.hy, st.hz, st.s, st.tx, st.tz, variant, 14, 22, sway, st.hx === 0);
+        }
+
+        const buds = [
+          { hx: -0.44, hy: 1.02, hz: -0.28, tx: 0.18, tz: 0.32, s: 0.68 },
+          { hx: 0.48,  hy: 0.94, hz: 0.26,  tx: 0.22, tz: -0.36, s: 0.64 }
+        ];
+        for (const b of buds) {
+          renderTubeMesh(12, 6, (t) => {
+            const x = b.hx * Math.pow(t, 0.9) * 0.95;
+            const y = -1.25 * (1 - t) + b.hy * t;
+            const z = b.hz * Math.pow(t, 0.9);
+            const hF = Math.max(0, (y + 1.8) * 0.36);
+            return [
+              x + Math.sin(time * 1.45 + y * 0.75) * sway * hF,
+              y,
+              z + Math.cos(time * 1.1 + x * 0.7) * sway * 0.55 * hF
+            ];
+          }, () => 0.032, stemFrag);
+          drawLilyBud(b.hx, b.hy, b.hz, b.s, b.tx, b.tz, variant, sway);
+        }
+
+        renderTubeMesh(24, 7, (t) => {
+          const ang = t * Math.PI * 2;
+          return [0.21 * Math.cos(ang), -0.95, 0.21 * Math.sin(ang)];
+        }, () => 0.044, (idx, u, v, nx, ny, nz) => {
+          if (nz > 0) { nx = -nx; ny = -ny; nz = -nz; }
+          const diff = 0.28 + 0.72 * Math.max(0, nx * L1X + ny * L1Y + nz * L1Z);
+          const spec = Math.pow(Math.max(0, nx * H1X + ny * H1Y + nz * H1Z), 28) * 90;
+          const isT = variant === "tiger";
+          writeCell(idx, (isT ? 215 : 225) * diff + spec, (isT ? 95 : 42) * diff + spec * 0.8, (isT ? 35 : 108) * diff + spec * 0.9, 1.1);
+        });
+
+        drawAtmosphere();
+      }
+
+      function renderHeroLily() {
+        const sway = 0.07;
+        renderTubeMesh(20, 8, (t) => {
+          const y = 0.1 - t * 1.85;
+          const hF = Math.max(0, (y + 1.8) * 0.36);
+          return [
+            Math.sin(t * 2.2) * 0.09 + Math.sin(time * 1.45 + y * 0.75) * sway * hF,
+            y,
+            Math.cos(t * 1.8) * 0.06
+          ];
+        }, (t) => 0.062 - 0.012 * t, stemFrag);
+
+        for (let i = 0; i < 6; i++) {
+          const lt = 0.22 + i * 0.11;
+          const y = 0.1 - lt * 1.85;
+          drawLilyLeaf(Math.sin(lt * 2.2) * 0.09, y, 0, i * 2.39, 1.18, 0.92, 0.19, sway);
+        }
+
+        drawLilyHead(0, 0.18, 0, 1.32, 0.28, 0.04, "stargazer", 22, 34, sway, true);
+        drawAtmosphere();
+      }
+
+      function drawDedicationBanner() {
+        const startY = flowerBottomRow + 1;
+
+        // 1. Shimmering italic serif "Love you, Sarah" strictly inside text zone
+        for (let r = 0; r < bannerRows; r++) {
+          const y = startY + r;
+          if (y >= H) break;
+          const rowOff = y * W;
+          const bOff = r * W;
+          for (let x = 0; x < W; x++) {
+            const a = bannerAlpha[bOff + x];
+            if (a < 0.16) continue;
+            const wave = 0.5 + 0.5 * Math.sin(x * 0.09 - time * 2.4 + r * 0.25);
+            const cr = 255 * (0.45 + 0.55 * a);
+            const cg = lerp(128, 224, wave) * (0.45 + 0.55 * a);
+            const cb = lerp(182, 236, wave) * (0.45 + 0.55 * a);
+            const idx = rowOff + x;
+            const p3 = idx * 3;
+            rgbBuf[p3] = cr | 0; rgbBuf[p3 + 1] = cg | 0; rgbBuf[p3 + 2] = cb | 0;
+            const cIdx = Math.min(RAMP_LEN - 1, Math.max(2, (a * (RAMP_LEN - 1)) | 0));
+            charBuf[idx] = RAMP.charCodeAt(cIdx);
+          }
+        }
+
+        // 2. Two 3D Glossy Ruby Hearts positioned strictly to left & right of text
+        const beatPhase = (time * 1.1) % 1.0;
+        const beat = Math.exp(-Math.pow((beatPhase - 0.12) * 14, 2)) * 0.09 +
+                     Math.exp(-Math.pow((beatPhase - 0.28) * 14, 2)) * 0.055;
+        const hScale = 1.0 + beat;
+        const cy = startY + bannerRows * 0.5;
+        const drawHalfW = Math.ceil(heartHalfCols * hScale);
+
+        for (const hcx of [leftHeartCX, rightHeartCX]) {
+          for (let py = Math.max(startY, Math.floor(cy - heartRadiusRows * 1.2)); py <= Math.min(H - 1, Math.ceil(cy + heartRadiusRows * 1.2)); py++) {
+            const ny0 = -((py - cy) / (heartRadiusRows * hScale)) * 1.22 + 0.12;
+            const rowOff = py * W;
+            for (let px = Math.max(0, hcx - drawHalfW); px <= Math.min(W - 1, hcx + drawHalfW); px++) {
+              const nx0 = ((px - hcx) / (heartHalfCols * hScale)) * 1.25;
+              const f = nx0 * nx0 + ny0 * ny0 - 1;
+              const val = f * f * f - nx0 * nx0 * ny0 * ny0 * ny0;
+              if (val >= 0) continue;
+
+              const eps = 0.04;
+              const fx = (nx0 + eps) * (nx0 + eps) + ny0 * ny0 - 1;
+              const vx = fx * fx * fx - (nx0 + eps) * (nx0 + eps) * ny0 * ny0 * ny0;
+              const fy = nx0 * nx0 + (ny0 + eps) * (ny0 + eps) - 1;
+              const vy = fy * fy * fy - nx0 * nx0 * (ny0 + eps) * (ny0 + eps) * (ny0 + eps);
+
+              const z0 = Math.sqrt(Math.max(0.001, -val));
+              const zx = Math.sqrt(Math.max(0, -vx));
+              const zy = Math.sqrt(Math.max(0, -vy));
+              const gx = -(zx - z0) / eps;
+              const gy = -(zy - z0) / eps;
+              const gz = -1.0;
+              const gLen = Math.hypot(gx, gy, gz) || 1;
+              const nrmX = gx / gLen, nrmY = gy / gLen, nrmZ = gz / gLen;
+
+              const diff = 0.28 + 0.72 * Math.max(0, nrmX * L1X + nrmY * L1Y + nrmZ * L1Z);
+              const spec = Math.pow(Math.max(0, nrmX * H1X + nrmY * H1Y + nrmZ * H1Z), 24) * 185;
+              const fres = Math.pow(1 - Math.abs(nrmZ), 2.2) * 55;
+
+              writeCell(
+                rowOff + px,
+                232 * diff + spec + fres,
+                34 * diff + spec * 0.85 + fres * 0.4,
+                92 * diff + spec * 0.92 + fres * 0.65,
+                1.15
+              );
+            }
+          }
+        }
+      }
+
+      function blitAsciiFrame() {
+        buf32.set(bgBuf32);
+        const pw = canvas.width;
+
+        for (let y = 0; y < H; y++) {
+          const rowCellOff = y * W;
+          const pyBase = y * cellH;
+          for (let x = 0; x < W; x++) {
+            const cIdx = rowCellOff + x;
+            const ch = charBuf[cIdx];
+            if (ch === 32) continue;
+
+            const mask = glyphMasks[ch];
+            if (!mask) continue;
+
+            const p3 = cIdx * 3;
+            const r = rgbBuf[p3];
+            const g = rgbBuf[p3 + 1];
+            const b = rgbBuf[p3 + 2];
+            const pxBase = x * cellW;
+
+            for (let gy = 0; gy < cellH; gy++) {
+              const imgRow = (pyBase + gy) * pw + pxBase;
+              const mRow = gy * cellW;
+              for (let gx = 0; gx < cellW; gx++) {
+                const a = mask[mRow + gx];
+                if (a < 8) continue;
+                const p = imgRow + gx;
+                if (a >= 248) {
+                  buf32[p] = IS_LE
+                    ? (0xff000000 | (b << 16) | (g << 8) | r)
+                    : ((r << 24) | (g << 16) | (b << 8) | 0xff);
+                } else {
+                  const inv = 255 - a;
+                  const pBg = p * 3;
+                  const or = (r * a + bgRGB[pBg] * inv) >> 8;
+                  const og = (g * a + bgRGB[pBg + 1] * inv) >> 8;
+                  const ob = (b * a + bgRGB[pBg + 2] * inv) >> 8;
+                  buf32[p] = IS_LE
+                    ? (0xff000000 | (ob << 16) | (og << 8) | or)
+                    : ((or << 24) | (og << 16) | (ob << 8) | 0xff);
+                }
+              }
+            }
+          }
+        }
+
+        ctx.putImageData(imgData, 0, 0);
+      }
+
+      let lastTs = performance.now();
+      let fpsFrames = 0, fpsTimer = 0;
+
+      function tick(now) {
+        requestAnimationFrame(tick);
+        const dt = Math.min(0.05, (now - lastTs) / 1000);
+        lastTs = now;
+
+        if (!paused) {
+          time += dt;
+          if (autoSpin && pointers.size === 0) yaw += dt * 0.28;
+          if (bloom < bloomTarget) bloom = Math.min(bloomTarget, bloom + dt * 0.42);
+        }
+
+        zBuf.fill(0);
+        charBuf.fill(32);
+
+        cosY = Math.cos(yaw);
+        sinY = Math.sin(yaw);
+        cosP = Math.cos(pitch);
+        sinP = Math.sin(pitch);
+        camDist = 5.4 / zoom;
+
+        if (scene === "hero") renderHeroLily();
+        else if (scene === "casablanca") renderLilyBouquet("casablanca");
+        else if (scene === "tiger") renderLilyBouquet("tiger");
+        else renderLilyBouquet("stargazer");
+
+        drawDedicationBanner();
+        blitAsciiFrame();
+
+        fpsFrames++;
+        fpsTimer += dt;
+        if (fpsTimer >= 0.5) {
+          const fps = Math.round(fpsFrames / fpsTimer);
+          statsEl.textContent = `${W} \u00d7 ${H} (${(W * H).toLocaleString()} chars) \u00b7 ${fps} FPS`;
+          fpsFrames = 0;
+          fpsTimer = 0;
+        }
+      }
+
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
